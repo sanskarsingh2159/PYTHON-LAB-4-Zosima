@@ -1,1 +1,54 @@
+import pandas as pd
 
+n = int(input())
+
+records = []
+
+for i in range(n):
+    name, m1, m2, m3, attendance = input().split()
+
+    records.append({
+        "Name": name,
+        "Mark1": int(m1),
+        "Mark2": int(m2),
+        "Mark3": int(m3),
+        "Attendance": int(attendance)
+    })
+
+df = pd.DataFrame(records)
+
+df["Average"] = (
+    df["Mark1"] + df["Mark2"] + df["Mark3"]
+) / 3
+
+df["Result"] = (
+    (df["Mark1"] >= 40) &
+    (df["Mark2"] >= 40) &
+    (df["Mark3"] >= 40) &
+    (df["Attendance"] >= 75)
+).map({True: "Pass", False: "Fail"})
+
+class_average = df["Average"].mean()
+
+topper_index = df["Average"].idxmax()
+topper_name = df.loc[topper_index, "Name"]
+topper_average = df.loc[topper_index, "Average"]
+
+pass_count = (df["Result"] == "Pass").sum()
+
+failed_students = df.loc[
+    df["Result"] == "Fail", "Name"
+].tolist()
+
+if len(failed_students) == 0:
+    failed_students = ["None"]
+
+print(f"Class Average: {class_average:.2f}")
+print(f"Topper: {topper_name}")
+print(f"Topper Average: {topper_average:.2f}")
+print(f"Students Passed: {pass_count}")
+print("Students Failed:", ", ".join(failed_students))
+
+df.to_csv("student_report.csv", index=False)
+
+print("Report saved to student_report.csv")
