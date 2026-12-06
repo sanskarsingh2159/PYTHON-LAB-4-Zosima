@@ -1,1 +1,71 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+n = int(input())
+
+records = []
+
+for i in range(n):
+    product, category, quantity, price = input().split()
+
+    records.append({
+        "Product": product,
+        "Category": category,
+        "Quantity": int(quantity),
+        "Price": float(price)
+    })
+
+df = pd.DataFrame(records)
+
+df["Revenue"] = df["Quantity"] * df["Price"]
+
+total_revenue = df["Revenue"].sum()
+
+product_revenue = df.groupby("Product")["Revenue"].sum().reset_index()
+
+product_revenue = product_revenue.sort_values(
+    by=["Revenue", "Product"],
+    ascending=[False, True]
+)
+
+top_product = product_revenue.iloc[0]["Product"]
+top_revenue = product_revenue.iloc[0]["Revenue"]
+
+category_report = df.groupby("Category")["Revenue"].sum().reset_index()
+
+category_report = category_report.sort_values(
+    by="Category"
+)
+
+print(f"Total Revenue: {total_revenue:.2f}")
+print(f"Top Product: {top_product}")
+print(f"Top Product Revenue: {top_revenue:.2f}")
+
+print("Category-wise Revenue:")
+
+for _, row in category_report.iterrows():
+    print(f"{row['Category']}: {row['Revenue']:.2f}")
+
+category_report.to_csv("category_report.csv", index=False)
+
+plt.figure(figsize=(8, 5))
+
+sns.barplot(
+    data=category_report,
+    x="Category",
+    y="Revenue",
+    order=category_report["Category"].tolist()
+)
+
+plt.title("Category-wise Sales Revenue")
+plt.xlabel("Category")
+plt.ylabel("Revenue")
+plt.tight_layout()
+
+plt.savefig("category_sales.png")
+plt.close()
+
+print("Report saved to category_report.csv")
+print("Chart saved to category_sales.png")
 
